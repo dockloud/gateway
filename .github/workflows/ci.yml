@@ -1,32 +1,20 @@
 name: Go CI Workflow
 
 env:
-  MODULE_NAME: "gateway"
-  MODULE_VER: "v1.1"
-  API_VER: "v1.0.0"
+  MODULE_NAME: gateway
+  MODULE_VER: v1.1
+  API_VER: v1.0.0
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  swagger:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download Swagger documentation
-        run: |
-          gh release download ${{ env.API_VER }} \
-            --repo dockloud/contract \
-            --pattern swagger.zip \
-            --dir .
-          
-          mkdir -p docs
-          unzip swagger.zip -d docs
-
   build:
     runs-on: ubuntu-latest
+
     if: github.event_name == 'push'
 
     permissions:
@@ -41,6 +29,22 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.27'
+
+      - name: Download Swagger documentation
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          gh release download ${{ env.API_VER }} \
+            --repo dockloud/contract \
+            --pattern swagger.zip \
+            --dir .
+
+          mkdir -p docs
+          unzip swagger.zip -d docs
+
+          test -s docs/auth/v1/auth.swagger.json
+          test -s docs/document/v1/document.swagger.json
+          test -s docs/link/v1/link.swagger.json
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
