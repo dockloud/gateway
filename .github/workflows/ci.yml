@@ -31,8 +31,6 @@ jobs:
           go-version: '1.27'
 
       - name: Download Swagger documentation
-        env:
-          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
         run: |
           gh release download ${{ env.API_VER }} \
             --repo dockloud/contract \
