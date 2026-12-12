@@ -8,6 +8,7 @@ require (
 	github.com/dockloud/service-auth v0.0.0-20261111043837-db5419a71a29
 	github.com/dockloud/user-auth v0.0.0-20261120070619-f17894a9c313
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0
+	github.com/swaggest/swgui v1.8.9
 	google.golang.org/grpc v1.85.0
 )
 
@@ -23,7 +24,7 @@ require (
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/spf13/viper v1.21.0 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
-	github.com/swaggest/swgui v1.8.9 // indirect
+	github.com/vearutop/statigz v1.4.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
