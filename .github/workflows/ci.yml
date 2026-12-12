@@ -3,6 +3,7 @@ name: Go CI Workflow
 env:
   MODULE_NAME: "gateway"
   MODULE_VER: "v1.1"
+  API_VER: "v1.0.0"
 
 on:
   push:
@@ -11,6 +12,19 @@ on:
     branches: [ main ]
 
 jobs:
+  swagger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Swagger documentation
+        run: |
+          gh release download ${{ env.API_VER }} \
+            --repo dockloud/contract \
+            --pattern swagger.zip \
+            --dir .
+          
+          mkdir -p docs
+          unzip swagger.zip -d docs
+
   build:
     runs-on: ubuntu-latest
     if: github.event_name == 'push'

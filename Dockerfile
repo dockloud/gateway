@@ -10,6 +10,8 @@ WORKDIR /app
 
 COPY go.mod go.sum ./
 
+RUN go mod download
+
 COPY . .
 
 RUN CGO_ENABLED=0 go build -o /app/gateway ./cmd/app
@@ -19,6 +21,7 @@ FROM alpine:latest
 WORKDIR /app
 
 COPY --from=builder /app/gateway ./gateway
+COPY --from=builder /app/docs ./docs
 
 EXPOSE 8080
 

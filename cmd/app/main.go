@@ -11,6 +11,7 @@ import (
 	linkv1 "github.com/dockloud/contract/gen/link/v1"
 	model "github.com/dockloud/gateway/cmd/internal/domain/config"
 	"github.com/dockloud/gateway/cmd/internal/infrastructure/config"
+	"github.com/dockloud/gateway/cmd/internal/transport/http/docs"
 	"github.com/dockloud/service-auth/core"
 	"github.com/dockloud/service-auth/grpcauth"
 	"github.com/dockloud/user-auth/pkg/infrastructure/verifier"
@@ -67,17 +68,17 @@ func main() {
 	linkConn := establishConnection(conf, "link", authInterceptor)
 	defer linkConn.Close()
 
-	mux := runtime.NewServeMux(
+	grpcMux := runtime.NewServeMux(
 		runtime.WithMetadata(metadata.MetadataWithUID),
 	)
 
-	if err := authv1.RegisterAuthServiceHandler(ctx, mux, authConn); err != nil {
+	if err := authv1.RegisterAuthServiceHandler(ctx, grpcMux, authConn); err != nil {
 		log.Fatal(err)
 	}
-	if err := docv1.RegisterDocumentServiceHandler(ctx, mux, docConn); err != nil {
+	if err := docv1.RegisterDocumentServiceHandler(ctx, grpcMux, docConn); err != nil {
 		log.Fatal(err)
 	}
-	if err := linkv1.RegisterLinkServiceHandler(ctx, mux, linkConn); err != nil {
+	if err := linkv1.RegisterLinkServiceHandler(ctx, grpcMux, linkConn); err != nil {
 		log.Fatal(err)
 	}
 
@@ -86,13 +87,15 @@ func main() {
 		log.Fatal(err)
 	}
 
-	handler := middleware.UserAuthMiddleware(
-		ver,
-		conf.PublicRoutes...,
-	)(mux)
+	apiHandler := middleware.UserAuthMiddleware(ver, conf.PublicRoutes...)(grpcMux)
+
+	httpMux := http.NewServeMux()
+	docs.RegisterSwagger(httpMux, "./docs")
+	httpMux.Handle("/", apiHandler)
+
 	server := &http.Server{
 		Addr:              conf.Port,
-		Handler:           handler,
+		Handler:           httpMux,
 		ReadHeaderTimeout: time.Duration(conf.Timeout) * time.Second,
 	}
 
